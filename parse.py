@@ -3,43 +3,36 @@ import requests
 import sqlite3
 
 def store_entry_in_db(entry, cur):
+    """stores relevant information in an entryFree element into the db"""
     #These are the data fields for the entries table
     entry_id = entry.get("id")
     entry_type = entry.get("type")
-    entry_key = entry.get("key")
+    entry_word = entry.get("key")
+    entry_word = entry_word.rstrip("0123456789") if entry_word else entry_word
     orth_text = ""
     gender = ""
-
-    #these are the data fields for the senses table
-    sense_id = ""
-    n = ""
-    level = 0
-    sense_text = ""
 
     for child in entry:
         if child.tag == "gen":
             gender = child.text
         elif child.tag == "orth":
             orth_text = child.text
-#        elif child.tag == "sense":
-#            sense_text = get_sense_text(child, "")
-#            print(sense_text)
 
-    cur.execute("""INSERT INTO entries (id, type, key, orth, gen)
-                VALUES(?,?,?,?,?)""", (entry_id, entry_type, entry_key, orth_text, gender,)) 
+    senses = parse_senses(entry, cur)
+
+    cur.execute("""INSERT INTO entries
+                (id, type, word, orth, gen)
+                VALUES(?,?,?,?,?)""",
+                (entry_id, entry_type, entry_word, orth_text, gender,)) 
                 
-    print(entry_id)
-    print(entry_type)
-    print(entry_key)
-    print(orth_text)
-    print(gender)
-    print("SENSES:")
-    parse_senses(entry, cur)
-#    print(sense_id)
-    #print(sense_text)
-    print("------------------------")
+    for key in senses:
+        cur.execute("""INSERT INTO senses
+                    (word_id, n, text)
+                    VALUES(?,?,?)""",
+                    (entry_id, key, senses.get(key),))
 
 def parse_senses(entry, cur):
+    """returns a dictionary with the senses contained in the entryFree element"""
     senses = {}
     for child in entry:
         if child.tag == "sense":
@@ -48,18 +41,16 @@ def parse_senses(entry, cur):
                 senses[N] = senses[N] + " " + get_sense_text(child, "")
             else:
                 senses[N] = get_sense_text(child, "")
-    print(senses)
-
+    return senses
+ 
 def get_sense_text(node, text):
-    #if node.tag == "sense" or node.tag == "hi":
+    """returns all the text stored in a sense element and all its sub-elements"""
     text += node.text or ""
     for child in node:
         text = get_sense_text(child, text) 
         text += child.tail or ""
     return text
-    
-#root = tree.getroot()
-#print(root.tag)
+        
 #make sure to study how to write this for yourself
 parser = etree.XMLParser(
     load_dtd=True,
@@ -68,33 +59,24 @@ parser = etree.XMLParser(
 )
 
 con = sqlite3.connect("perseus-latin.db")
+con.execute("PRAGMA foreign_keys = ON")
 cur = con.cursor()
 
 cur.execute("""CREATE TABLE IF NOT EXISTS entries 
-            (id TEXT,
+            (id TEXT PRIMARY KEY,
             type TEXT,
-            key TEXT,
+            word TEXT,
             orth TEXT,
             gen TEXT)""")
-
 cur.execute("""CREATE TABLE IF NOT EXISTS senses
-            (id TEXT,
-            word TEXT,
+            (word_id TEXT,
             n TEXT,
-            level INTEGER,
-            text TEXT)""")
+            text TEXT,
+            FOREIGN KEY(word_id) REFERENCES entries(id))""")
 
 tree = etree.parse("lat.ls.perseus-eng1.xml", parser)
 
 for entry in tree.iter("entryFree"):
     store_entry_in_db(entry, cur)
 
-    #entry_data = (entry_id, entry_type, entry_key, orth_text, gender,)
-    #sense_data = (sense_id, word, level, n, text,)
-    #con.execute("""INSERT INTO entries (id, type, key, orth, gen)
-                #VALUES (?,?,?,?,?)""", entry_data)
-    #con.execute("""INSERT INTO senses (id, word, level, n, text)
-                #VALUES (?,?,?,?,?)""", sense_data)
-res = cur.execute("SELECT count(*) FROM entries")
-print(res.fetchall())
 con.commit()
