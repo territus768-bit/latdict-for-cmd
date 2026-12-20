@@ -2,7 +2,7 @@ from lxml import etree
 import requests
 import sqlite3
 
-def store_entry_in_db(entry, cur):
+def store_entry_in_db(entry: Element, cur: Cursor):
     """stores relevant information in an entryFree element into the db"""
     #These are the data fields for the entries table
     entry_id = entry.get("id")
@@ -15,7 +15,7 @@ def store_entry_in_db(entry, cur):
     for child in entry:
         if child.tag == "gen":
             gender = child.text
-        elif child.tag == "orth":
+        elif child.tag == "orth": #WARNING: YOU ARE STILL NOT DONE GETTING ALL THE ORHTS
             orth_text = child.text
 
     senses = parse_senses(entry, cur)
@@ -31,7 +31,7 @@ def store_entry_in_db(entry, cur):
                     VALUES(?,?,?)""",
                     (entry_id, key, senses.get(key),))
 
-def parse_senses(entry, cur):
+def parse_senses(entry: Element, cur: Cursor) -> dict:
     """returns a dictionary with the senses contained in the entryFree element"""
     senses = {}
     for child in entry:
@@ -43,7 +43,7 @@ def parse_senses(entry, cur):
                 senses[N] = get_sense_text(child, "")
     return senses
  
-def get_sense_text(node, text):
+def get_sense_text(node: Element, text: str) -> str:
     """returns all the text stored in a sense element and all its sub-elements"""
     text += node.text or ""
     for child in node:
