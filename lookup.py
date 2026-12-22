@@ -1,21 +1,53 @@
 import sqlite3
+from pprint import pp
+from fuzzy import (cost, D)
 
 def lookup (key: str) -> None:
+    """Takes a word as input, then either prints the entries corresponding to the word, or prints approximate matches if the word is not in the dictionary"""
     con = sqlite3.connect("perseus-latin.db")
     con.row_factory = sqlite3.Row
     cur = con.cursor()
     res = cur.execute("""SELECT * FROM entries
                         WHERE word == ?""", (key,))
-    entries = res.fetchall()
+    entries = res.fetchall()i
 
-    for entry in entries:
-        print([x for x in entry])
-        senses = find_senses(entry["id"], cur)
-        for sense in senses.items():
-            print(f"{sense[0]}: {sense[1]}")
+    #check if any matches were found    
+    if entries == []:
+        #get all words in the dictionary
+        res = cur.execute("""SELECT word FROM entries""")
+        words = [word[0] for word in res.fetchall()]
+        
+        #This will store a list of words corresponding to levenshtein distances
+        distances = {}
 
+        for word in words:
+            #find the levenshtein distance of each word from the input
+            cost = cost(key, word)
+            if cost in distances:
+                distances[cost].append(word)
+            else:
+                distances[cost] = [word]
+
+        i = 1
+        suggestions = []
+        while(len(suggestions) <= 10):
+            #turn into a set to remove duplicates
+            #Why not keep it as a set?
+            suggestions += list(set(distances.get(i, []))) 
+            i += 1
+        print(suggestions[:10])
+            
+    else:
+        for entry in entries:
+            for key in entry.keys():
+                print(f"{key}: {entry[key]}")
+            senses = find_senses(entry["id"], cur)
+            for sense in senses.items():
+                print(f"{sense[0]}: {sense[1]}\n")
+            print("-----------------------------------")
 
 def find_senses(ID: str, cur: Cursor) -> dict:
+    """Retrieve the senses corresponding to a given entry, using the entry's ID"""
     res = cur.execute("""SELECT n, text FROM senses
                       WHERE word_id == ?""", (ID,))
     senses = res.fetchall()
@@ -26,6 +58,4 @@ def find_senses(ID: str, cur: Cursor) -> dict:
 
     return result
 
-
-
-lookup("abacus")
+lookup("ud")
