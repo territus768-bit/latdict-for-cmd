@@ -1,6 +1,7 @@
 import sqlite3
 from pprint import pp
 from fuzzy import (cost, D)
+from rfuzzy import fuzzy_matches
 
 def lookup (key: str) -> None:
     """Takes a word as input, then either prints the entries corresponding to the word, or prints approximate matches if the word is not in the dictionary"""
@@ -9,7 +10,7 @@ def lookup (key: str) -> None:
     cur = con.cursor()
     res = cur.execute("""SELECT * FROM entries
                         WHERE word == ?""", (key,))
-    entries = res.fetchall()i
+    entries = res.fetchall()
 
     #check if any matches were found    
     if entries == []:
@@ -22,21 +23,23 @@ def lookup (key: str) -> None:
 
         for word in words:
             #find the levenshtein distance of each word from the input
-            cost = cost(key, word)
-            if cost in distances:
-                distances[cost].append(word)
+            levenshtein = cost(key, word)
+            if levenshtein in distances:
+                distances[levenshtein].append(word)
             else:
-                distances[cost] = [word]
+                distances[levenshtein] = [word]
 
         i = 1
         suggestions = []
         while(len(suggestions) <= 10):
             #turn into a set to remove duplicates
             #Why not keep it as a set?
-            suggestions += list(set(distances.get(i, []))) 
+#            suggestions += list(set(distances.get(i, []))) 
+            suggestions += distances.get(i, [])
             i += 1
-        print(suggestions[:10])
-            
+        print(f"My stuff: {suggestions[:10]}")
+        print(f"rapid: {fuzzy_matches(key, cur)}")
+    
     else:
         for entry in entries:
             for key in entry.keys():
@@ -58,4 +61,4 @@ def find_senses(ID: str, cur: Cursor) -> dict:
 
     return result
 
-lookup("ud")
+lookup("iuvo")

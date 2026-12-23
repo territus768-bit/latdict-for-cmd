@@ -19,7 +19,23 @@ def store_entry_in_db(entry: Element, cur: Cursor):
             orth_text = child.text
 
     senses = parse_senses(entry, cur)
+    
+    errors = []
+    if entry_id in ["", None]:
+        errors.append("Missing id")
+    if entry_type in ["", None]:
+        errors.append("Missing type")
+    
+    if entry_word in ["", None]:
+        errors.append("Missing word")
 
+    if orth_text in ["", None]:
+        errors.append("Missing orth")
+
+    if gender in ["", None]:
+        errors.append("Missing gender")
+
+    print(errors)
     cur.execute("""INSERT INTO entries
                 (id, type, word, orth, gen)
                 VALUES(?,?,?,?,?)""",
