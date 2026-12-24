@@ -1,7 +1,6 @@
 import sqlite3
-from pprint import pp
-from fuzzy import (cost, D)
-from rfuzzy import fuzzy_matches
+from rapidfuzz import process, fuzz, utils
+from rapidfuzz import distance
 
 def lookup (key: str) -> None:
     """Takes a word as input, then either prints the entries corresponding to the word, or prints approximate matches if the word is not in the dictionary"""
@@ -37,3 +36,23 @@ def find_senses(ID: str, cur: Cursor) -> dict:
         result[sense["n"]] = sense["text"]
 
     return result
+
+def fuzzy_matches(key: str, cur: Cursor) -> list:
+    """Takes string as input, then finds the ten highest ranked words in the dictionary according to Damerau-Levnshtein distance"""
+    res = cur.execute("""SELECT word FROM entries""")
+    choices = [word[0] for word in res.fetchall()]
+    query = [key]
+ 
+    matcher = process.Matcher(choices, distance.DamerauLevenshtein.distance, processor    =utils.default_process)
+    matches = matcher.topk(query, 50).indices[0]
+    result = []
+    #for index in matches:
+    #    if choices[index] not in result:
+     #       result.append(choices[index])
+    #consider using filter() instead of a list comprehension
+    result = [choices[index] for index in matches if choices[index] not in result]
+    if len(result) >= 10:
+        break
+ 
+    return result
+
