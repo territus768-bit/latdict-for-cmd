@@ -14,32 +14,9 @@ def lookup (key: str) -> None:
 
     #check if any matches were found    
     if entries == []:
-        #get all words in the dictionary
-        res = cur.execute("""SELECT word FROM entries""")
-        words = [word[0] for word in res.fetchall()]
-        
-        #This will store a list of words corresponding to levenshtein distances
-        distances = {}
-
-        for word in words:
-            #find the levenshtein distance of each word from the input
-            levenshtein = cost(key, word)
-            if levenshtein in distances:
-                distances[levenshtein].append(word)
-            else:
-                distances[levenshtein] = [word]
-
-        i = 1
-        suggestions = []
-        while(len(suggestions) <= 10):
-            #turn into a set to remove duplicates
-            #Why not keep it as a set?
-#            suggestions += list(set(distances.get(i, []))) 
-            suggestions += distances.get(i, [])
-            i += 1
-        print(f"My stuff: {suggestions[:10]}")
-        print(f"rapid: {fuzzy_matches(key, cur)}")
-    
+        suggestions = fuzzy_matches(key, cur)
+        print(suggestions)
+ 
     else:
         for entry in entries:
             for key in entry.keys():
@@ -60,5 +37,3 @@ def find_senses(ID: str, cur: Cursor) -> dict:
         result[sense["n"]] = sense["text"]
 
     return result
-
-lookup("iuvo")
