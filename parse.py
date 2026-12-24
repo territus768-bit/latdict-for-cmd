@@ -9,37 +9,38 @@ def store_entry_in_db(entry: Element, cur: Cursor):
     entry_type = entry.get("type")
     entry_word = entry.get("key")
     entry_word = entry_word.rstrip("0123456789") if entry_word else entry_word
-    orth_text = ""
+    orth = ""
     gender = ""
 
     for child in entry:
         if child.tag == "gen":
             gender = child.text
         elif child.tag == "orth": #WARNING: YOU ARE STILL NOT DONE GETTING ALL THE ORHTS
-            orth_text = child.text
+            orth = orth + f" | {child.text}"
 
     senses = parse_senses(entry, cur)
     
-    errors = []
-    if entry_id in ["", None]:
-        errors.append("Missing id")
-    if entry_type in ["", None]:
-        errors.append("Missing type")
+    #errors = []
+    #if entry_id in ["", None]:
+    #    errors.append("Missing id")
+    #if entry_type in ["", None]:
+    #    errors.append("Missing type")
     
-    if entry_word in ["", None]:
-        errors.append("Missing word")
+    #if entry_word in ["", None]:
+    #    errors.append("Missing word")
 
-    if orth_text in ["", None]:
-        errors.append("Missing orth")
+    #if orth_text in ["", None]:
+    #    errors.append("Missing orth")
 
-    if gender in ["", None]:
-        errors.append("Missing gender")
+    #if gender in ["", None]:
+    #    errors.append("Missing gender")
+    #These tests aren't really necessary cuz the only words with "errors" are non-nouns or adjectives that are missing a gender.
 
-    print(errors)
+    #print(errors)
     cur.execute("""INSERT INTO entries
                 (id, type, word, orth, gen)
                 VALUES(?,?,?,?,?)""",
-                (entry_id, entry_type, entry_word, orth_text, gender,)) 
+                (entry_id, entry_type, entry_word, orth, gender,)) 
                 
     for key in senses:
         cur.execute("""INSERT INTO senses

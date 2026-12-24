@@ -14,7 +14,21 @@ def lookup (key: str) -> None:
     #check if any matches were found    
     if entries == []:
         suggestions = fuzzy_matches(key, cur)
-        print(suggestions)
+        #print(suggestions)
+        print("That word was not found in the dictionary. Perhaps you meant one of the following? Enter the corresponding number to search for that word.")
+        for i in range(len(suggestions)):
+            print(f"{i + 1}: {suggestions[i]}")
+        while True:
+            try:
+                num = int(input())
+            except ValueError:
+                print("Invalid input, you mist input an integer number. Please try again.")
+            else:
+                try:     
+                    lookup(suggestions[num - 1])
+                    break
+                except IndexError:
+                    print("The integer you intered is out of range, please try again and enter an integer that you see on the screen.")
  
     else:
         for entry in entries:
@@ -46,13 +60,12 @@ def fuzzy_matches(key: str, cur: Cursor) -> list:
     matcher = process.Matcher(choices, distance.DamerauLevenshtein.distance, processor    =utils.default_process)
     matches = matcher.topk(query, 50).indices[0]
     result = []
-    #for index in matches:
-    #    if choices[index] not in result:
-     #       result.append(choices[index])
+    for index in matches:
+        if choices[index] not in result:
+           result.append(choices[index])
+        if len(result) >= 10:
+            break
     #consider using filter() instead of a list comprehension
-    result = [choices[index] for index in matches if choices[index] not in result]
-    if len(result) >= 10:
-        break
+    #result = [choices[index] for index in matches if choices[index] not in result]
  
     return result
-
