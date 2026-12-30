@@ -7,4 +7,5 @@ __pychache__
 *.spec
 dist
 build
-*.xml'
+*.xml':wq
+latdict-for-cmd

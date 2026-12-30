@@ -13,4 +13,4 @@ rm "$HOME/.local/bin/latdict-for-cmd.tar.gz"
 chmod +x "$HOME/.local/bin/latdict-for-cmd/dist/lookup/lookup"
 
 echo "Installation complete!"
-echo "Run: latin-dictionary"
+echo "Run: lookup"
