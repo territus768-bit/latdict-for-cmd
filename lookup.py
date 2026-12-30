@@ -1,10 +1,11 @@
 import sqlite3
 from rapidfuzz import process, fuzz, utils
 from rapidfuzz import distance
+import sys
 
 def lookup (key: str) -> None:
     """Takes a word as input, then either prints the entries corresponding to the word, or prints approximate matches if the word is not in the dictionary"""
-    con = sqlite3.connect("perseus-latin.db")
+    con = sqlite3.connect("/home/calix/place/latdict/perseus-latin.db")
     con.row_factory = sqlite3.Row
     cur = con.cursor()
     res = cur.execute("""SELECT * FROM entries
@@ -15,12 +16,16 @@ def lookup (key: str) -> None:
     if entries == []:
         suggestions = fuzzy_matches(key, cur)
         #print(suggestions)
-        print("That word was not found in the dictionary. Perhaps you meant one of the following? Enter the corresponding number to search for that word.")
+        print("That word was not found in the dictionary. Did you meant one of the following? Enter the corresponding number to search for that word. Alternatively, enter a forward slash \"/\" to exit.")
         for i in range(len(suggestions)):
             print(f"{i + 1}: {suggestions[i]}")
         while True:
-            try:
-                num = int(input())
+            option = input()
+            if option == "/":
+                print("Exiting.")
+                return
+            try: 
+                num = int(option)
             except ValueError:
                 print("Invalid input, you mist input an integer number. Please try again.")
             else:
@@ -69,3 +74,7 @@ def fuzzy_matches(key: str, cur: Cursor) -> list:
     #result = [choices[index] for index in matches if choices[index] not in result]
  
     return result
+
+if __name__ == "__main__":
+    print(sys.argv[1])
+    lookup(sys.argv[1])

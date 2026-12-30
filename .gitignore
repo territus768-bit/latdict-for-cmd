@@ -3,3 +3,8 @@ venv/
 *.swp
 *.db
 *.pyc
+__pychache__
+*.spec
+dist
+build
+*.xml'
