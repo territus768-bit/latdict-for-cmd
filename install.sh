@@ -12,5 +12,7 @@ rm "$HOME/.local/bin/latdict-for-cmd.tar.gz"
 
 chmod +x "$HOME/.local/bin/latdict-for-cmd/dist/lookup/lookup"
 
+ln -s "$HOME/.local/bin/latdict-for-cmd/dist/lookup/lookup" "$HOME/.local/bin/lookup"
+
 echo "Installation complete!"
 echo "Run: lookup"
