@@ -2,10 +2,19 @@ import sqlite3
 from rapidfuzz import process, fuzz, utils
 from rapidfuzz import distance
 import sys
+import os
 
 def lookup (key: str) -> None:
     """Takes a word as input, then either prints the entries corresponding to the word, or prints approximate matches if the word is not in the dictionary"""
-    con = sqlite3.connect("/home/calix/place/latdict/perseus-latin.db")
+    #This is to check whether we are running from source or if we are running from PyInstaller so we can access the db.
+    if getattr(sys, "frozen", False):
+        base_path = sys._MEIPASS
+    else:
+        base_path = os.path.dirname(os.path.abspath(__file__))
+
+    db_path = os.path.join(base_path, "perseus-latin.db")
+    
+    con = sqlite3.connect(db_path)
     con.row_factory = sqlite3.Row
     cur = con.cursor()
     res = cur.execute("""SELECT * FROM entries
@@ -15,8 +24,7 @@ def lookup (key: str) -> None:
     #check if any matches were found    
     if entries == []:
         suggestions = fuzzy_matches(key, cur)
-        #print(suggestions)
-        print("That word was not found in the dictionary. Did you meant one of the following? Enter the corresponding number to search for that word. Alternatively, enter a forward slash \"/\" to exit.")
+        print("Word not found. Did you meant one of the following? Enter the corresponding number to search for that word.\nEnter a forward slash \"/\" to exit.")
         for i in range(len(suggestions)):
             print(f"{i + 1}: {suggestions[i]}")
         while True:
@@ -27,7 +35,7 @@ def lookup (key: str) -> None:
             try: 
                 num = int(option)
             except ValueError:
-                print("Invalid input, you mist input an integer number. Please try again.")
+                print("Invalid input; please try again.")
             else:
                 try:     
                     lookup(suggestions[num - 1])

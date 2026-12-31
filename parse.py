@@ -9,38 +9,26 @@ def store_entry_in_db(entry: Element, cur: Cursor):
     entry_type = entry.get("type")
     entry_word = entry.get("key")
     entry_word = entry_word.rstrip("0123456789") if entry_word else entry_word
+    pos = ""
     orth = ""
     gender = ""
+    intro_text = "" 
 
     for child in entry:
         if child.tag == "gen":
             gender = child.text
-        elif child.tag == "orth": #WARNING: YOU ARE STILL NOT DONE GETTING ALL THE ORHTS
+        elif child.tag == "orth":
             orth = orth + f" | {child.text}"
+        elif child.tag == "pos":
+            pos = child.text
+            intro_text = child.tail
 
     senses = parse_senses(entry, cur)
     
-    #errors = []
-    #if entry_id in ["", None]:
-    #    errors.append("Missing id")
-    #if entry_type in ["", None]:
-    #    errors.append("Missing type")
-    
-    #if entry_word in ["", None]:
-    #    errors.append("Missing word")
-
-    #if orth_text in ["", None]:
-    #    errors.append("Missing orth")
-
-    #if gender in ["", None]:
-    #    errors.append("Missing gender")
-    #These tests aren't really necessary cuz the only words with "errors" are non-nouns or adjectives that are missing a gender.
-
-    #print(errors)
     cur.execute("""INSERT INTO entries
-                (id, type, word, orth, gen)
-                VALUES(?,?,?,?,?)""",
-                (entry_id, entry_type, entry_word, orth, gender,)) 
+                (id, type, word, pos, orth, gen, intro)
+                VALUES(?,?,?,?,?,?,?)""",
+                (entry_id, entry_type, entry_word, pos, orth, gender, intro_text,)) 
                 
     for key in senses:
         cur.execute("""INSERT INTO senses
@@ -48,6 +36,7 @@ def store_entry_in_db(entry: Element, cur: Cursor):
                     VALUES(?,?,?)""",
                     (entry_id, key, senses.get(key),))
 
+#THERE IS IMPORTANT INFORMATION BEFORE THE FIRST SENSE. UPDATE THIS TO EXTRACT THAT TOO.
 def parse_senses(entry: Element, cur: Cursor) -> dict:
     """returns a dictionary with the senses contained in the entryFree element"""
     senses = {}
@@ -83,8 +72,10 @@ cur.execute("""CREATE TABLE IF NOT EXISTS entries
             (id TEXT PRIMARY KEY,
             type TEXT,
             word TEXT,
+            pos TEXT,
             orth TEXT,
-            gen TEXT)""")
+            gen TEXT,
+            intro TEXT)""")
 cur.execute("""CREATE TABLE IF NOT EXISTS senses
             (word_id TEXT,
             n TEXT,
