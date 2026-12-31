@@ -2,7 +2,7 @@
 
 ## Description
 
-This is a program that serves as a Latin dictionary accessible through the terminal. Currently, it contains information derived from the Lewis and Short dictionary as provided by Perseus [here] (https://github.com/PerseusDL/lexica/tree/master/CTS_XML_TEI/perseus/pdllex/lat/ls)
+This is a program that serves as a Latin dictionary accessible through the terminal. Currently, it contains information derived from the Lewis and Short dictionary as provided by Perseus [here](https://github.com/PerseusDL/lexica/tree/master/CTS_XML_TEI/perseus/pdllex/lat/ls)
 
 ## Installation
 
