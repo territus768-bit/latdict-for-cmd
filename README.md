@@ -33,7 +33,7 @@ Windows and MacOS installations will be available soon, hopefully. You are welco
 After installing correctly, you should be able to enter
 
 ```
-lookup <word>
+lookup word
 ```
 
 in your terminal in any directory. If the word exists in the dictionary, then all matching entries will be printed. If not, then a menu with suggestions will be printed. This is primarily intended for provided approximate matches when a spelling error is made.
