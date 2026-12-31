@@ -8,7 +8,13 @@ This is a program that serves as a Latin dictionary accessible through the termi
 
 Currently available only for Linux. This has been tested on Ubuntu and Lubuntu only, so I'm not sure if it will work on other distros but you are welcome to try.
 
-Before installing, make sure that ~/.local/bin is in your PATH environment variable. If not, add it with
+Before installing, make sure that ~/.local/bin is in your PATH environment variable. You can check this by running
+
+```
+echo $PATH
+```
+
+and checking if it's in the output. If not, add it with
 
 ```
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
