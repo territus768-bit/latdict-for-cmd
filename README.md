@@ -36,6 +36,6 @@ After installing correctly, you should be able to enter
 lookup <word>
 ```
 
-in your terminal in any directory. If <word> exists in the dictionary, then all entries matching <word> will be printed. If not, then a menu with suggestions will be printed. This is primarily intended for provided approximte matches when a spelling error is made.
+in your terminal in any directory. If the word exists in the dictionary, then all matching entries will be printed. If not, then a menu with suggestions will be printed. This is primarily intended for provided approximate matches when a spelling error is made.
 
-Please note that the Lewis and Short dictionary, which is currently the only supported dictionary, uses "j" in place of consonant "i." So, if you want to search for "iuvo," type in "iuvo."
+Please note that the Lewis and Short dictionary, which is currently the only supported dictionary, uses "j" in place of consonant "i." So, if you want to search for "iuvo," type in "juvo."
